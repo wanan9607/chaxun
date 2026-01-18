@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>快递查询</title>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; padding: 50px; }
+        .box { max-width: 400px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; }
+        input { width: 100%; padding: 10px; font-size: 16px; }
+        button { width: 100%; padding: 10px; font-size: 16px; margin-top: 10px; }
+        .result { margin-top: 20px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>快递查询</h2>
+    <input id="phone" placeholder="请输入手机号">
+    <button onclick="search()">查询</button>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+let data = [];
+
+fetch('data.csv')
+  .then(res => res.text())
+  .then(text => {
+    let lines = text.split('\n');
+    for (let i = 1; i < lines.length; i++) {
+        let parts = lines[i].trim().split(',');
+        if (parts.length >= 3) {
+            data.push({
+                phone: parts[0],
+                company: parts[1],
+                code: parts[2]
+            });
+        }
+    }
+  });
+
+function search() {
+    let phone = document.getElementById('phone').value.trim();
+    let result = data.find(item => item.phone === phone);
+
+    if (result) {
+        document.getElementById('result').innerHTML =
+          "快递公司：" + result.company + "<br>快递单号：" + result.code;
+    } else {
+        document.getElementById('result').innerHTML = "没有找到这个手机号的记录";
+    }
+}
+</script>
+
+</body>
+</html>
